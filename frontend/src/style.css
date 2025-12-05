@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 🌞 Light Mode */
+    --background: 176 57% 95%; /* #E0F2F1 */
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    /* Teal Primary */
+    --primary: 176 100% 29%; /* #009688 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 176 30% 90%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --radius: 0.75rem;
+  }
+
+  /* 🌙 Dark Mode Optimization */
+  .dark {
+    /* ✨ 改为 Zinc-950，纯净的深黑，不发蓝，看着更舒服 ✨ */
+    --background: 240 10% 3.9%; /* #09090b */
+    --foreground: 210 40% 98%;
+
+    --card: 240 10% 7%;
+    --card-foreground: 210 40% 98%;
+
+    /* ✨ 降低饱和度，让绿色在黑底上不刺眼 ✨ */
+    --primary: 176 50% 50%; /* 柔和的蓝绿 */
+    --primary-foreground: 144.9 80.4% 10%;
+
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    --border: 240 3.7% 22%;
+    --input: 240 3.7% 15.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-300;
+  }
+
+  /* Element Plus 覆盖 */
+  :root {
+    --el-color-primary: #009688;
+    --el-bg-color: #f5fcfb;
+  }
+  .dark {
+    --el-color-primary: #2dd4bf; /* Teal-400 */
+    --el-bg-color: #09090b; /* 同步背景黑 */
+    --el-bg-color-overlay: #18181b;
+    --el-border-color: #27272a;
+  }
+}
