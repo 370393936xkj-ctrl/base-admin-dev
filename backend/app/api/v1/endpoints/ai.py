@@ -1,21 +1,26 @@
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+# app/api/v1/endpoints/ai.py
+
+from fastapi import APIRouter, Depends, HTTPException
+
+# 1. 👇 这里从 schemas 文件夹导入，而不是在下面重写
+from app.schemas.ai import ChatRequest
 from app.services.chat_service import AIChatService, get_ai_service
 
 router = APIRouter()
 
 
-# 1. 定义请求体模型
-class QueryRequest(BaseModel):
-    question: str
-    db_source: str = "mysql"  # 预留字段，支持前端切换数据源
-
-
-# 2. 修改接口接收方式
+# 2. 👇 使用导入的 ChatRequest
 @router.post("/query")
 async def query(
-    request: QueryRequest,  # 改为接收 Pydantic 模型
+    request: ChatRequest,
     service: AIChatService = Depends(get_ai_service),
 ):
-    # 调用 service 处理，传入整个 request 对象
-    return service.process_message(request.question)
+    try:
+        # service.process_message 是异步的，记得加 await
+        # 注意：这里传给 service 的是字符串 question
+        result = await service.process_message(request.question)
+        return result
+
+    except Exception as e:
+        print(f"❌ Controller Error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))

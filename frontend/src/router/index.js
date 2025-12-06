@@ -9,6 +9,7 @@ import RoleIndex from "../views/role/Index.vue";
 import MenuIndex from "../views/menu/Index.vue";
 import LogIndex from "../views/log/Index.vue";
 import AiIndex from "../views/ai/Index.vue";
+import SysConfig from "../views/system/config/index.vue";
 const routes = [
   {
     path: "/login",
@@ -53,10 +54,16 @@ const routes = [
         meta: { title: "操作日志" },
       },
       {
-        path: "/ai-chat",
+        path: "ai-chat",
         name: "AiChat",
         component: AiIndex,
         meta: { title: "AI 数据助手", icon: "el-icon-chat-dot-round" },
+      },
+      {
+        path: "config",
+        name: "SysConfig",
+        component: SysConfig,
+        meta: { title: "参数配置", icon: "Setting" },
       },
     ],
   },

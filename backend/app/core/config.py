@@ -44,6 +44,7 @@ TORTOISE_ORM = {
                 "app.models.role",
                 "app.models.menu",
                 "app.models.log",
+                "app.models.sys_config",
             ],
             "default_connection": "default",
         }
