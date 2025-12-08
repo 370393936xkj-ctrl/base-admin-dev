@@ -45,6 +45,7 @@ TORTOISE_ORM = {
                 "app.models.menu",
                 "app.models.log",
                 "app.models.sys_config",
+                "app.models.metadata",  # 【新增】元数据相关模型
             ],
             "default_connection": "default",
         }

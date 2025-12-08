@@ -10,6 +10,7 @@ import MenuIndex from "../views/menu/Index.vue";
 import LogIndex from "../views/log/Index.vue";
 import AiIndex from "../views/ai/Index.vue";
 import SysConfig from "../views/system/config/index.vue";
+import MetaData from "../views/metadata/Index.vue";
 const routes = [
   {
     path: "/login",
@@ -64,6 +65,12 @@ const routes = [
         name: "SysConfig",
         component: SysConfig,
         meta: { title: "参数配置", icon: "Setting" },
+      },
+      {
+        path: "/metadata",
+        name: "MetadataEditor",
+        component: MetaData,
+        meta: { title: "数据字典", icon: "Memo" },
       },
     ],
   },

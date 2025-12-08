@@ -7,6 +7,7 @@ from app.api import auth, user
 from app.api import role
 from app.api import menu
 from app.api import log
+from app.api import database_schema_scan
 from app.api.v1.endpoints import ai
 from app.api.v1.endpoints import config
 from app.services.config_service import ConfigService  # 【新增 1】导入配置服务
@@ -70,6 +71,9 @@ app.include_router(menu.router, prefix="/api/menus", tags=["菜单管理"])
 app.include_router(ai.router, prefix="/ai", tags=["AI Assistant"])
 app.include_router(config.router, prefix="/api/config", tags=["System Config"])
 app.include_router(log.router, prefix="/api/logs", tags=["日志审计"])
+app.include_router(
+    database_schema_scan.router, prefix="/api/db-scan", tags=["Database Scanner"]
+)
 
 # 2. 注册 Tortoise-ORM
 # ⚠️ 重要提示：请确保你的 app.core.config.TORTOISE_ORM 里的 "models" 列表
