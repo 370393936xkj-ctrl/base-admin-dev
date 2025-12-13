@@ -34,4 +34,12 @@ export const metadataApi = {
       data,
     });
   },
+
+  // 新增：获取列表
+  getDataSources() {
+    return request({
+      url: "/api/db-scan/list",
+      method: "get",
+    });
+  },
 };

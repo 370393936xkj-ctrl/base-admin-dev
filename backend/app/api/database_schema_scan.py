@@ -1,7 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 from app.services.context_builder import build_ai_context_prompt
+from app.models.metadata import DataSource
+
 
 # 引入 Schema
 from app.schemas.database_schema import (
@@ -33,6 +35,25 @@ class UpdateColumnReq(BaseModel):
 
 
 # --- API Endpoints ---
+
+
+# 定义一个简单的响应模型
+class DataSourceSimpleResp(BaseModel):
+    id: int
+    name: str
+    db_type: str
+
+    class Config:
+        from_attributes = True
+
+
+@router.get("/list", response_model=List[DataSourceSimpleResp])
+async def api_list_data_sources():
+    """
+    获取所有已配置的数据源列表（用于前端下拉框切换）
+    """
+    sources = await DataSource.all().values("id", "name", "db_type")
+    return [DataSourceSimpleResp(**s) for s in sources]
 
 
 @router.post("/test-and-scan", response_model=ScanResultResp)

@@ -21,12 +21,20 @@
         class="flex items-center gap-3 bg-gray-50 dark:bg-gray-900 p-1 rounded-lg"
       >
         <span class="text-xs text-gray-500 pl-2">数据源:</span>
-        <el-radio-group v-model="dbSource" size="small" class="source-radio">
-          <el-radio-button label="mysql">MySQL (测试)</el-radio-button>
-          <el-radio-button label="oracle" disabled
-            >Oracle (正式)</el-radio-button
-          >
-        </el-radio-group>
+        <el-select
+          v-model="currentSourceId"
+          placeholder="请选择数据源"
+          size="small"
+          class="w-48"
+          effect="light"
+        >
+          <el-option
+            v-for="item in dataSourceList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
       </div>
     </div>
 
@@ -205,40 +213,61 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from "vue";
-import {
-  DataAnalysis,
-  ChatDotRound,
-  Loading,
-  User,
-  Service,
-  CircleCloseFilled,
-  Platform,
-  InfoFilled,
-  Search,
-} from "@element-plus/icons-vue";
-
-// 引入我们封装好的 API
-// 确保 src/api/ai.js 存在且内容正确
+import { ref, nextTick, onMounted } from "vue";
+import { ElMessage } from "element-plus";
 import { sendAiQuery } from "../../api/ai";
+// 👇 1. 引入元数据API，用于获取数据源列表
+import { metadataApi } from "../../api/metadata";
 
-// 状态管理
-const dbSource = ref("mysql");
+// --- 状态管理 ---
+const currentSourceId = ref(null);
 const inputQuery = ref("");
 const loading = ref(false);
 const chatContainer = ref(null);
 const messages = ref([]);
 
-// 发送逻辑
+// 👇 2. 状态改为默认为空，等待 API 加载
+const dataSourceList = ref([]);
+
+// --- 初始化 ---
+onMounted(async () => {
+  await loadDataSourceList();
+});
+
+// 👇 3. 新增：从后端加载真实的数据源列表
+const loadDataSourceList = async () => {
+  try {
+    const list = await metadataApi.getDataSources();
+    dataSourceList.value = list;
+
+    // 智能默认选中：
+    // 优先选中名为 "本地测试库" 的源（即你刚才配置的那个）
+    // 如果找不到，就默认选中最新的一个
+    if (list.length > 0) {
+      const target =
+        list.find((item) => item.name.includes("本地测试库")) ||
+        list[list.length - 1];
+      currentSourceId.value = target.id;
+    }
+  } catch (error) {
+    console.error("加载数据源列表失败", error);
+    ElMessage.error("无法加载数据源列表");
+  }
+};
+
+// --- 发送逻辑 (保持不变) ---
 const handleSend = async () => {
   const content = inputQuery.value.trim();
   if (!content) return;
 
-  // 1. 用户消息上屏
+  if (!currentSourceId.value) {
+    ElMessage.warning("请先选择一个数据源");
+    return;
+  }
+
   messages.value.push({ role: "user", content });
   inputQuery.value = "";
 
-  // 2. AI Loading 占位
   const aiMsgIndex =
     messages.value.push({
       role: "ai",
@@ -246,60 +275,45 @@ const handleSend = async () => {
       sql: "",
       data: [],
       columns: [],
+      error: null,
     }) - 1;
 
   scrollToBottom();
   loading.value = true;
 
   try {
-    // 3. 调用 API
-    // 注意：sendAiQuery 内部调用 request.js，request.js 拦截器会返回 res.data
-    // 所以这里的 res 直接就是后端的 { code, message, data } 结构
     const res = await sendAiQuery({
       question: content,
-      db_source: dbSource.value,
+      source_id: currentSourceId.value,
     });
 
     const aiMsg = messages.value[aiMsgIndex];
     aiMsg.loading = false;
-
-    // 确保 res 存在且有 code
     const payload = res.data || {};
 
     if (res.code === 200) {
-      // 成功情况
-      // 即使 sql 为空(虽然理论上不应该)，只要 code=200 也算请求成功
       aiMsg.sql = payload.sql || "";
       aiMsg.columns = payload.columns || [];
-      // 后端返回的是 'rows'，前端用 'data' 接收
       aiMsg.data = payload.rows || [];
-    } else {
-      // 业务逻辑错误 (例如 AI 无法生成 SQL)
-      aiMsg.error = res.message || "查询失败";
-      // 如果有生成的 SQL，也保留以便展示
-      if (payload.sql) {
-        aiMsg.sql = payload.sql;
+      // 如果后端有返回总结 (answer)，也显示出来
+      if (payload.answer) {
+        // 这里你可以决定怎么展示 summary，目前简单起见可以不展示，或者加个字段
       }
+    } else {
+      aiMsg.error = res.message || "查询执行失败";
+      if (payload.sql) aiMsg.sql = payload.sql;
     }
   } catch (error) {
     console.error("AI Query Error:", error);
     const aiMsg = messages.value[aiMsgIndex];
     aiMsg.loading = false;
-
-    // 处理 request.js 抛出的错误
-    if (error.message && error.message.includes("timeout")) {
-      aiMsg.error = "查询超时，请稍后重试";
-    } else {
-      // 这里的 error.message 已经被 request.js 拦截器处理过，通常是友好的提示
-      aiMsg.error = error.message || "服务器连接异常";
-    }
+    aiMsg.error = error.message || "服务器连接异常";
   } finally {
     loading.value = false;
     scrollToBottom();
   }
 };
 
-// 自动滚动到底部
 const scrollToBottom = async () => {
   await nextTick();
   if (chatContainer.value) {

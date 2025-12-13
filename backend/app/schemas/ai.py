@@ -1,31 +1,25 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
 
 
-# 前端请求：只传一个问题
+# 1. 前端请求模型
 class ChatRequest(BaseModel):
-    question: str
-    # 如果你打算支持切换数据源，可以在这里加字段，比如：
-    db_source: str = "mysql"
+    question: str = Field(..., description="用户的自然语言问题")
+
+    # 🌟 关键修改：新增 source_id，必填
+    # 对应 base_data_sources 表的 ID，告诉后端去查哪个库
+    source_id: int = Field(..., description="目标数据源ID")
 
 
-# 2. 后端响应模型 (可选，用于自动生成 Swagger 文档)
-# 对应 service 返回的 data 部分结构
+# 2. 数据部分模型 (对应 Service 返回的 data 字段)
 class ChatData(BaseModel):
     answer: str
     sql: str
-    columns: List[str]
-    rows: List[Dict[str, Any]]
+    columns: List[str] = []
+    rows: List[Dict[str, Any]] = []
 
 
-# 后端响应：包含 SQL、数据结果、以及可能的错误信息
-# class ChatResponse(BaseModel):
-#     question: str
-#     generated_sql: str
-#     query_result: List[Dict[str, Any]]  # 返回的是即可以通过表格渲染的字典列表
-#     error: Optional[str] = None
-
-
+# 3. 统一响应模型 (Wrapper)
 class ChatResponse(BaseModel):
     code: int
     message: str
