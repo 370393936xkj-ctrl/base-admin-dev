@@ -1,0 +1,27 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: base_admin_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: base_admin
+      MYSQL_USER: base_admin
+      MYSQL_PASSWORD: base_admin
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      # 默认使用 named volume（跨平台最省心）
+      - mysql_data:/var/lib/mysql
+      # 如果你想把数据放到 Windows 盘符/网络盘，请改成 bind mount，例如：
+      # - "D:/data/base-admin-mysql:/var/lib/mysql"
+      # 或（网络盘/SMB 挂载到本机盘符后）：
+      # - "Z:/base-admin-mysql:/var/lib/mysql"
+
+volumes:
+  mysql_data:
+
+

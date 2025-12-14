@@ -41,17 +41,3 @@ uvicorn==0.38.0
 uvloop==0.22.1
 watchfiles==1.1.1
 websockets==15.0.1
-# --- AI Kernel (LangChain Modern Stack) ---
-langchain==0.3.7
-langchain-community==0.3.7
-# 修复点 1: 升级 core 到 0.3.19 以满足 community 的要求
-langchain-core==0.3.19
-
-# --- LLM Providers ---
-langchain-openai==0.2.6
-langchain-google-genai==2.0.1
-
-# --- Database Drivers ---
-# 修复点 2: 保持 2.0.35 以避免 community 的版本冲突
-sqlalchemy==2.0.35
-oracledb==2.5.0

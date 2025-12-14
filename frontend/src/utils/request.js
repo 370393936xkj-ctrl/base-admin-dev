@@ -4,7 +4,9 @@ import { ElMessage } from "element-plus"; // 【新增】引入弹窗组件
 const service = axios.create({
   // ✅ 从环境变量读取
   // import.meta.env 是 Vite 专用的环境变量对象
-  baseURL: import.meta.env.VITE_API_URL,
+  // 开发环境：强制走 Vite proxy（同域 /api/**），彻底避免 CORS
+  // 生产构建：允许通过 VITE_API_URL 指向后端
+  baseURL: import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL || "",
   timeout: 5000,
 });
 

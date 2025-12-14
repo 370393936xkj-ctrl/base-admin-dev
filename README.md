@@ -1,32 +1,250 @@
-🏥 Hospital AI Assistant & Base-Admin Framework📖 项目介绍 (Introduction)本项目是一个 全栈医疗信息系统 (HIS) 增强解决方案，同时也是一套面向“一人公司”模式开发的高效 Base-Admin 基础框架。项目核心旨在解决两大痛点：数据交互智能化：通过 LLM (Langchain) 实现 Text-to-SQL，让非技术人员（医生、管理层）通过自然语言查询复杂的 HIS 数据库。开发流程标准化：构建一套集成 FastAPI + Vue3 + Tailwind 的高复用后台模板，支持快速迭代和单人全栈开发。✨ 核心功能 (Key Features)🧠 AI 智能数据中台 (Backend)Text-to-SQL 引擎: 基于 Langchain 的自然语言转 SQL 逻辑，支持复杂的多表查询。安全沙箱: 针对生成的 SQL 进行只读权限校验与语法清洗，防止数据库注入风险。智能导诊 (H5): 面向患者的移动端 AI 助手，基于症状描述推荐挂号科室与医生。🛠️ Base-Admin 管理后台 (Frontend)现代化 UI: 采用 Vue 3 + Tailwind CSS 构建，简洁、响应式。开箱即用: 集成 JWT 鉴权、RBAC 角色管理、操作日志等通用模块。高效开发流: 统一的 API 请求封装与组件化设计。⚙️ 技术栈 (Tech Stack)领域技术选型说明BackendFastAPI高性能异步 Python Web 框架AI / LLMLangchainLLM 编排、Prompt 管理、ChainsDataPandas / SQL数据清洗与分析FrontendVue 3组合式 API (Composition API)UITailwind CSS原子化 CSS 框架BuildVite极速前端构建工具📂 目录结构 (Directory Structure)Plaintext├── app/                  # FastAPI 后端核心代码
-│   ├── api/              # 路由与控制器
-│   ├── chains/           # Langchain 业务逻辑 (Text-to-SQL)
-│   ├── core/             # 配置与安全 (Config, Security)
-│   └── models/           # 数据库模型 (SQLAlchemy/Pydantic)
-├── frontend/             # Vue 3 前端项目
-│   ├── src/
-│   │   ├── components/   # 公共组件
-│   │   ├── views/        # 页面视图
-│   │   └── api/          # 前端 API 接口封装
-├── requirements.txt      # 后端依赖清单
-├── Dockerfile            # 容器化部署配置
-└── .env.example          # 环境变量示例 (需复制为 .env)
-🚀 快速开始 (Quick Start)1. 克隆项目Bashgit clone https://github.com/YourUsername/ProjectName.git
-cd ProjectName
-2. 后端配置 (Backend)Bash# 创建虚拟环境
-python -m venv venv
-# 激活环境 (Windows: venv\Scripts\activate | Mac/Linux: source venv/bin/activate)
+# 项目管理系统二次开发底座（纯 RBAC）
 
-# 安装依赖
+这是一个用于二次开发的 **最小化后台底座**，只保留：
+
+- **用户（User）**
+- **角色（Role）**
+- **菜单/按钮权限（Menu + Button Permission）**
+
+后端：FastAPI + Tortoise ORM + Aerich  
+前端：Vue3 + Vite + Element Plus  
+
+> 目标：你能在任何电脑上“拉代码 → 配 MySQL → 改 .env → 一键启动”，然后在此基础上继续开发业务模块（文件夹/项目/节点/附件/提醒等）。
+
+---
+
+## 目录结构
+
+```text
+project-manage/
+├── backend/                 # 后端（FastAPI）
+│   ├── app/
+│   ├── requirements.txt
+│   ├── init_db.py           # 初始化 admin 用户 + 基础菜单/权限
+│   └── env.example          # 后端环境变量示例（复制为 .env）
+├── frontend/                # 前端（Vue3）
+└── docker-compose.yml       # 可选：用 Docker 启动 MySQL
+```
+
+---
+
+## 0. 你需要先安装什么（小白版）
+
+请先在电脑上安装这些软件：
+
+- **Git**：用于拉取代码
+- **Python 3.10+（建议 3.11/3.12）**
+- **Node.js 18+（建议 20 LTS）**
+- **MySQL 8.0**（二选一：本机安装 或 Docker 启动）
+
+> 如果你不想本机安装 MySQL，推荐装 Docker Desktop，直接用本项目自带的 `docker-compose.yml` 启动数据库。
+
+---
+
+## 1. 获取代码
+
+```bash
+git clone <你的仓库地址>
+cd project-manage
+```
+
+---
+
+## 2. 安装并启动 MySQL（两种方式二选一）
+
+### 方式 A：Docker 启动 MySQL（推荐）
+
+1. （可选）把 MySQL 数据落到 Windows 盘符/网络盘  
+编辑根目录 `docker-compose.yml`，把 volume 改成 bind mount：
+
+- Windows 盘符示例：
+
+```yaml
+- "D:/data/base-admin-mysql:/var/lib/mysql"
+```
+
+- 网络盘示例（先把 SMB 映射为 Z: 盘符）：
+
+```yaml
+- "Z:/base-admin-mysql:/var/lib/mysql"
+```
+
+1. 启动 MySQL：
+
+```bash
+docker compose up -d mysql
+```
+
+默认会创建：
+
+- 数据库：`base_admin`
+- 用户/密码：`base_admin / base_admin`
+- 端口：`3306`
+
+### 方式 B：本机安装 MySQL（不使用 Docker）
+
+请先确保 MySQL 正常启动，然后用任意客户端（Workbench/命令行）执行：
+
+```sql
+CREATE DATABASE base_admin DEFAULT CHARACTER SET utf8mb4;
+CREATE USER 'base_admin'@'%' IDENTIFIED BY 'base_admin';
+GRANT ALL PRIVILEGES ON base_admin.* TO 'base_admin'@'%';
+FLUSH PRIVILEGES;
+```
+
+---
+
+## 3. 启动后端（FastAPI）
+
+### 3.1 创建虚拟环境并安装依赖
+
+进入后端目录：
+
+```bash
+cd backend
+```
+
+创建虚拟环境：
+
+```bash
+python3 -m venv venv
+```
+
+激活虚拟环境：
+
+- macOS / Linux：
+
+```bash
+source venv/bin/activate
+```
+
+- Windows PowerShell：
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+安装依赖：
+
+```bash
 pip install -r requirements.txt
+```
 
-# 配置环境变量 (复制示例文件)
-cp .env.example .env
-# 编辑 .env 填入你的 Database URL 和 OpenAI API Key
+### 3.2 配置后端 .env
 
-# 启动服务
-uvicorn app.main:app --reload
-3. 前端配置 (Frontend)Bashcd frontend
+复制示例配置：
+
+- macOS/Linux：
+
+```bash
+cp env.example .env
+```
+
+- Windows（PowerShell）：
+
+```powershell
+Copy-Item env.example .env
+```
+
+打开 `backend/.env`，重点修改这两项：
+
+- **DB_URL**（MySQL 连接串）
+- **SECRET_KEY**（JWT 密钥，建议改成长随机字符串）
+
+例如（Docker 默认配置）：
+
+```dotenv
+DB_URL=mysql://base_admin:base_admin@127.0.0.1:3306/base_admin
+SECRET_KEY=change_me_to_a_long_random_string
+```
+
+### 3.3 初始化数据库表结构（首次必做）
+
+在 `backend/` 目录执行：
+
+```bash
+aerich init-db
+```
+
+### 3.4 初始化默认账号与菜单权限（首次必做）
+
+```bash
+python init_db.py
+```
+
+默认管理员账号：
+
+- 用户名：`admin`
+- 密码：`123456`
+
+### 3.5 启动后端服务
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+打开接口文档：
+
+- `http://127.0.0.1:8000/docs`
+
+---
+
+## 4. 启动前端（Vue3）
+
+新开一个终端，进入前端目录：
+
+```bash
+cd frontend
 npm install
 npm run dev
-🗺️ 路线图 (Roadmap)[x] Phase 1: 搭建 Base-Admin 基础架构 (FastAPI + Vue3)[x] Phase 2: 实现基础 Text-to-SQL 流程[x] Phase 3: UI 升级 (全面适配 Tailwind CSS)[ ] Phase 4: 优化 HIS 复杂查询场景下的 SQL 生成准确率[ ] Phase 5: 集成 Web3 智能合约模块 (探索中)[ ] Phase 6: H5 端语音输入交互支持🤝 贡献 (Contribution)欢迎提交 Issue 或 Pull Request。作为“一人公司”项目，非常感谢社区的建议与反馈。📄 许可证 (License)MIT License.如何使用这个文件？在你的项目根目录新建一个文件，命名为 README.md（如果已有，请覆盖）。将上面的内容粘贴进去。记得修改:https://github.com/YourUsername/ProjectName.git 换成你真实的 GitHub 地址。如果有特定的 Python 版本要求，可以在 Badge 图片链接里修改。
+```
+
+前端默认地址（以终端输出为准）：
+
+- `http://127.0.0.1:5173/`（若端口占用会自动变成 5174/5175…）
+
+> 开发环境已在 `frontend/vite.config.js` 配置了 `/api` 代理到 `http://127.0.0.1:8000`，避免 CORS。
+
+---
+
+## 5. 常见问题（排障）
+
+### 5.1 aerich init-db 连接 MySQL 失败
+
+重点检查：
+
+- MySQL 是否启动
+- `backend/.env` 里的 `DB_URL` 是否正确
+- 用户权限是否授权到 `base_admin.*`
+- 端口是否是 3306
+
+### 5.2 前端登录失败 / CORS 报错
+
+开发环境请确保：
+
+- 前端通过 `npm run dev` 启动（Vite 代理 `/api`）
+- 后端在 `127.0.0.1:8000` 运行
+
+如果你手动配置了 `VITE_API_URL` 指向 `http://127.0.0.1:8000`，可能会绕过代理导致 CORS。建议开发环境不要配置它。
+
+### 5.3 端口被占用
+
+- 前端：5173 被占用会自动切换到 5174/5175…
+- 后端：8000 被占用可换端口：
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+---
+
+## 6. 下一步二次开发建议（你要做的项目管理系统）
+
+推荐在此底座上新增模块：
+
+- Folder（文件夹 ≤5级）
+- Project（项目）
+- Node（节点：计划 + 维护）
+- Attachment（附件：图片/PDF，落盘到用户指定路径）
+- Notification（站内提醒：后端定时任务生成）
+- Settings（系统配置：存储路径、上传大小限制、提醒默认值等）
